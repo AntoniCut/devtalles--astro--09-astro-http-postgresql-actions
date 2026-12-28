@@ -1,6 +1,6 @@
 # 09-astro-http-postgresql-actions
 
-Copia de [09-astro-http-postgre-sql](../09-astro-http-postgre-sql/) para la continuación del curso con **Server Actions** (código de actions desde la clase **19-04**).
+Copia de [09-astro-http-postgresql-api](../09-astro-http-postgresql-api/) para la continuación del curso con **Server Actions** (código de actions desde la clase **19-04**).
 
 Mientras tanto es el mismo proyecto: API HTTP con Astro y PostgreSQL.
 
