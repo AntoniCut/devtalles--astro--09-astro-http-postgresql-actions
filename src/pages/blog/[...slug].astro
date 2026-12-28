@@ -7,6 +7,7 @@
  */
 
 import { getEntry, render } from "astro:content";
+import LikeCounter from "@/src/components/likes/LikeCounter.vue";
 import BlogPost from "@/src/layouts/BlogPost.astro";
 
 
@@ -32,5 +33,17 @@ const { Content } = await render(post);
 ---
 
 <BlogPost {...post.data} id={post.id}>
+    <div class="like-counter-mount">
+        <LikeCounter client:only="vue" postId={post.id} />
+    </div>
+
     <Content />
 </BlogPost>
+
+<style>
+    .like-counter-mount {
+        /* Reserva altura antes de que monte Vue (client:only) y al mostrar Loading */
+        min-height: 5.75rem;
+        margin-bottom: 1rem;
+    }
+</style>
