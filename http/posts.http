@@ -1,0 +1,46 @@
+# API de posts — lectura del blog y mutaciones demo sin persistencia
+# Arrancar el server: pnpm dev
+
+@baseUrl = http://localhost:4321
+@postSlug = first-post
+
+### Listar posts
+GET {{baseUrl}}/api/posts
+
+### Obtener post por slug
+GET {{baseUrl}}/api/posts/{{postSlug}}
+
+### Obtener post inexistente
+GET {{baseUrl}}/api/posts/no-existe
+
+### Crear post (demo)
+POST {{baseUrl}}/api/posts
+Content-Type: application/json
+
+{
+  "title": "Nuevo post",
+  "description": "Descripción de prueba"
+}
+
+### Reemplazar post (PUT, demo)
+PUT {{baseUrl}}/api/posts/{{postSlug}}
+Content-Type: application/json
+
+{
+  "title": "Título actualizado",
+  "description": "Descripción actualizada"
+}
+
+### Actualizar post parcial (PATCH, demo)
+PATCH {{baseUrl}}/api/posts/{{postSlug}}
+Content-Type: application/json
+
+{
+  "description": "Solo cambio la descripción"
+}
+
+### Eliminar post (demo)
+DELETE {{baseUrl}}/api/posts/{{postSlug}}
+
+### Get person (demo, responde 400 a propósito)
+GET {{baseUrl}}/api/get-person.json

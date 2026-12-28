@@ -1,0 +1,19 @@
+// Esquema sincronizado con la tabla client en Neon (clase 18-06).
+// Tras cambios en la base: pnpm db:pull y pnpm db:generate
+
+generator client {
+    provider        = "prisma-client-js"
+    previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+model client {
+    id        String  @id @db.Uuid
+    name      String  @default("DEFAULT") @db.VarChar
+    age       Int?    @default(0)
+    is_active Boolean @default(true)
+}

@@ -1,0 +1,41 @@
+{
+    "name": "09-astro-http-postgresql-actions",
+    "type": "module",
+    "version": "0.0.1",
+    "engines": {
+        "node": ">=22.23.4"
+    },
+    "scripts": {
+        "dev": "astro dev --background --open",
+        "stop": "astro dev stop",
+        "build": "astro build",
+        "deploy": "pnpm build && wrangler deploy",
+        "preview": "astro preview --open",
+        "preview:stop": "astro preview stop",
+        "astro": "astro",
+        "format": "prettier --write \"**/*.{js,ts,astro,mjs}\" && node scripts/post-prettier-style.mjs",
+        "db:pull": "prisma db pull",
+        "db:generate": "prisma generate",
+        "postinstall": "prisma generate"
+    },
+    "dependencies": {
+        "@astrojs/cloudflare": "^14.4.11",
+        "@astrojs/mdx": "^8.2.1",
+        "@astrojs/rss": "^4.0.20",
+        "@astrojs/sitemap": "^3.7.8",
+        "@neondatabase/serverless": "0.10.4",
+        "@prisma/adapter-neon": "5.22.0",
+        "@prisma/client": "5.22.0",
+        "astro": "^7.5.3",
+        "sharp": "^0.35.6",
+        "uuid": "^14.0.3",
+        "wrangler": "^4.177.0"
+    },
+    "devDependencies": {
+        "@astrojs/check": "^0.9.12",
+        "prettier": "^3.10.3",
+        "prettier-plugin-astro": "^1.1.2",
+        "prisma": "5.22.0",
+        "typescript": "5.9.3"
+    }
+}

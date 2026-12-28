@@ -1,0 +1,182 @@
+---
+
+/*
+    *  -------------------------------------------------------------  *
+    *  -----  BlogPost.astro  --  /src/layouts/BlogPost.astro  -----  *
+    *  -------------------------------------------------------------  *
+ */
+
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import BaseHead from "@/src/components/BaseHead.astro";
+import Footer from "@/src/components/Footer.astro";
+import FormattedDate from "@/src/components/FormattedDate.astro";
+import Header from "@/src/components/Header.astro";
+import { withBase } from "@/src/consts";
+
+
+/** - `props del layout: datos del post más el id para view transitions` */
+type Props = CollectionEntry<"blog">["data"] & {
+    /** - `id del post` */
+    id: string;
+};
+
+//  -----  props del layout del post  -----
+const { id, title, description, pubDate, updatedDate, heroImage } = Astro.props;
+
+---
+
+<html lang="en">
+    <head>
+        <BaseHead title={title} description={description} />
+
+
+
+        <style>
+
+            main {
+                width: calc(100% - 2em);
+                max-width: 100%;
+                margin: 0;
+            }
+
+            .hero-image {
+                width: 100%;
+            }
+            .hero-image img {
+                display: block;
+                margin: 0 auto;
+                border-radius: 12px;
+                box-shadow: var(--box-shadow);
+            }
+            .prose {
+                width: 720px;
+                max-width: calc(100% - 2em);
+                margin: auto;
+                padding: 1em;
+                color: rgb(var(--gray-dark));
+            }
+            .title {
+                margin-bottom: 1em;
+                padding: 1em 0;
+                text-align: center;
+                line-height: 1;
+            }
+            .title h1 {
+                margin: 0 0 0.5em 0;
+            }
+            .date {
+                margin-bottom: 0.5em;
+                color: rgb(var(--gray));
+            }
+            .last-updated-on {
+                font-style: italic;
+            }
+            .back-link {
+                width: 720px;
+                max-width: calc(100% - 2em);
+                margin: 0 auto;
+                padding: 1.25em 1em 0.75em;
+            }
+            .back-link a {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.4em;
+                padding: 0.4em 0.95em 0.4em 0.7em;
+                color: rgb(var(--gray-dark));
+                background: #fff;
+                border: 1px solid rgb(var(--gray-light));
+                border-radius: 999px;
+                text-decoration: none;
+                font-size: 0.9em;
+                line-height: 1.2;
+                transition:
+                    color 0.2s ease,
+                    border-color 0.2s ease,
+                    background-color 0.2s ease;
+            }
+            .back-link a:hover {
+                color: var(--accent);
+                border-color: var(--accent);
+                background: rgb(var(--gray-light));
+            }
+            .back-link a:focus-visible {
+                outline: 2px solid var(--accent);
+                outline-offset: 3px;
+            }
+            .back-link svg {
+                flex-shrink: 0;
+                transition: transform 0.2s ease;
+            }
+            .back-link a:hover svg {
+                transform: translateX(-2px);
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .back-link a,
+                .back-link svg {
+                    transition: none;
+                }
+                .back-link a:hover svg {
+                    transform: none;
+                }
+            }
+
+        </style>
+    </head>
+
+    <body>
+        <Header />
+        <main>
+            <article>
+                <nav class="back-link" aria-label="Volver al listado del blog">
+                    <a href={withBase("/blog")}>
+                        <svg
+                            viewBox="0 0 16 16"
+                            width="16"
+                            height="16"
+                            aria-hidden="true"
+                        >
+                            <path
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.75"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M10 3.5 5.5 8 10 12.5"
+                            ></path>
+                        </svg>
+                        Volver
+                    </a>
+                </nav>
+                <div class="hero-image">
+                    {heroImage && (
+                        <Image
+                            width={1020}
+                            height={510}
+                            src={heroImage}
+                            alt=""
+                            transition:name={`image-${id}`}
+                        />
+                    )}
+                </div>
+                <div class="prose">
+                    <div class="title">
+                        <div class="date">
+                            <FormattedDate date={pubDate} />
+                            {updatedDate && (
+                                <div class="last-updated-on">
+                                    Last updated on{" "}
+                                    <FormattedDate date={updatedDate} />
+                                </div>
+                            )}
+                        </div>
+                        <h1>{title}</h1>
+                        <hr />
+                    </div>
+                    <slot />
+                </div>
+            </article>
+        </main>
+        <Footer />
+    </body>
+</html>

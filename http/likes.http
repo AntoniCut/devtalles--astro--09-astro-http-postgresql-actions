@@ -1,0 +1,28 @@
+# API de likes — en memoria hasta conectar PostgreSQL
+# Arrancar el server: pnpm dev
+# Si el slug aún no tiene likes, GET responde 200 con title "Post not found" y likes 0
+
+@baseUrl = http://localhost:4321
+@postSlug = first-post
+
+### Obtener likes de un post
+GET {{baseUrl}}/api/posts/likes/{{postSlug}}
+
+### Incrementar likes (POST)
+POST {{baseUrl}}/api/posts/likes/{{postSlug}}
+Content-Type: application/json
+
+{
+  "likes": 1
+}
+
+### Incrementar likes (PUT, lo usa el contador del post)
+PUT {{baseUrl}}/api/posts/likes/{{postSlug}}
+Content-Type: application/json
+
+{
+  "likes": 1
+}
+
+### Volver a leer likes
+GET {{baseUrl}}/api/posts/likes/{{postSlug}}
