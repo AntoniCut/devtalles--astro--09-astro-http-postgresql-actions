@@ -232,6 +232,25 @@ export const CLIENTS_USE_CASES: ApiUseCase[] = [
     },
 ];
 
+/** - `casos de uso del seed de clientes y posts` */
+export const SEED_USE_CASES: ApiUseCase[] = [
+    {
+        title: "01 — Seed (GET SSR)",
+        description:
+            "Borra clientes y posts, y carga la lista de clientes del curso más los posts del blog.",
+        endpoints: [
+            {
+                method: "GET",
+                path: "/api/seed",
+                title: "Ejecutar seed",
+                description:
+                    "Reinicia client con client-list.ts y post con los markdown del blog.",
+                mode: "ssr",
+            },
+        ],
+    },
+];
+
 /** - `secciones principales de la documentación api` */
 export const API_SECTIONS: ApiSection[] = [
     {
@@ -247,5 +266,12 @@ export const API_SECTIONS: ApiSection[] = [
         description:
             "CRUD de clientes en PostgreSQL. Todas las rutas requieren servidor en runtime. El id es un UUID generado al crear.",
         useCases: CLIENTS_USE_CASES,
+    },
+    {
+        id: "seed",
+        title: "Seed",
+        description:
+            "Carga inicial de clientes y posts. GET /api/seed borra client y post, inserta client-list.ts y los markdown del blog.",
+        useCases: SEED_USE_CASES,
     },
 ];

@@ -1,0 +1,18 @@
+#  *  ------------------------------------------  *
+#  *  -----  seed.http  --  /http/seed.http  -----  *
+#  *  ------------------------------------------  *
+
+
+#* Seed de clientes y posts — GET /api/seed
+#* Arrancar el server: pnpm dev
+#* Borra clientes y posts, carga client-list.ts y los markdown del blog
+
+@baseUrl = http://localhost:4321
+
+
+###* Ejecutar seed
+GET {{baseUrl}}/api/seed
+
+
+###* Comprobar clientes sembrados
+GET {{baseUrl}}/api/clients
