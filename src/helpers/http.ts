@@ -78,8 +78,8 @@ export const parseJsonBody = async (request: Request): Promise<Record<string, un
         return body;
     }
 
+    //  -----  si el parseo falla, devolver error 400  -----
     catch {
-        //  -----  si el parseo falla, devolver error 400  -----
         //  -----  responder que el body no es válido  -----
         return errorResponse("Invalid JSON body", 400);
     }

@@ -24,9 +24,8 @@ export const GET: APIRoute = async () => {
 
     //  -----  intentar reiniciar y sembrar clientes y posts  -----
     try {
-        
         //*  -----  Clientes  -----
-        
+
         //  -----  borrar los clientes actuales  -----
         await prisma.client.deleteMany({});
 
@@ -65,8 +64,8 @@ export const GET: APIRoute = async () => {
         return jsonResponse({ message: "Seed executed" });
     }
 
+    //  -----  si el seed falla, devolver error 500  -----
     catch (error) {
-        //  -----  si el seed falla, devolver error 500  -----
         //  -----  imprimir el error del seed  -----
         console.error(error);
 

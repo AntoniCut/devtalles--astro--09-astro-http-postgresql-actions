@@ -30,8 +30,8 @@ export const GET: APIRoute = async () => {
         return jsonResponse(clients);
     }
 
+    //  -----  si la consulta falla, devolver error 500  -----
     catch {
-        //  -----  si la consulta falla, devolver error 500  -----
         //  -----  responder que no se pudieron listar los clientes  -----
         return errorResponse("Could not list clients", 500);
     }
@@ -75,8 +75,8 @@ export const POST: APIRoute = async ({ request }) => {
         return jsonResponse(created, 201);
     }
 
+    //  -----  si la inserción falla, devolver error 500  -----
     catch {
-        //  -----  si la inserción falla, devolver error 500  -----
         //  -----  responder que no se pudo crear el cliente  -----
         return errorResponse("Could not create client", 500);
     }

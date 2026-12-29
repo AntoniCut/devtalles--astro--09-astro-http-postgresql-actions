@@ -190,8 +190,8 @@ export const listClients = async (): Promise<Client[]> => {
         return rows.map(toClient);
     }
 
+    //  -----  si la consulta falla, relanzar el error  -----
     catch (error) {
-        //  -----  si la consulta falla, relanzar el error  -----
         //  -----  relanzar el error para que la ruta responda 500  -----
         throw error;
     }
@@ -224,8 +224,8 @@ export const createClient = async (input: ClientInput): Promise<Client> => {
         return toClient(row);
     }
 
+    //  -----  si la inserción falla, relanzar el error  -----
     catch (error) {
-        //  -----  si la inserción falla, relanzar el error  -----
         //  -----  relanzar el error para que la ruta responda 500  -----
         throw error;
     }
@@ -259,8 +259,8 @@ export const getClientById = async (id: string): Promise<Client | Response> => {
         return toClient(row);
     }
 
+    //  -----  si la consulta falla, relanzar el error  -----
     catch (error) {
-        //  -----  si la consulta falla, relanzar el error  -----
         //  -----  si la consulta falla, devolver error 500  -----
         //  -----  responder que no se pudo obtener el cliente  -----
         return errorResponse("Could not get client", 500);
@@ -303,8 +303,8 @@ export const replaceClient = async (id: string, input: ClientInput): Promise<Cli
         return toClient(row);
     }
 
+    //  -----  si la actualización falla, relanzar el error  -----
     catch (error) {
-        //  -----  si la actualización falla, relanzar el error  -----
         //  -----  si la actualización falla, devolver error 500  -----
         //  -----  responder que no se pudo reemplazar el cliente  -----
         return errorResponse("Could not replace client", 500);
@@ -347,8 +347,8 @@ export const patchClient = async (id: string, patch: ClientPatchInput): Promise<
         return toClient(row);
     }
 
+    //  -----  si la actualización falla, relanzar el error  -----
     catch {
-        //  -----  si la actualización falla, relanzar el error  -----
         //  -----  si la actualización falla, devolver error 500  -----
         //  -----  responder que no se pudo actualizar el cliente  -----
         return errorResponse("Could not update client", 500);
@@ -386,8 +386,8 @@ export const deleteClient = async (id: string): Promise<Client | Response> => {
         return current;
     }
 
+    //  -----  si el borrado falla, devolver error 500  -----
     catch {
-        //  -----  si el borrado falla, devolver error 500  -----
         //  -----  responder que no se pudo eliminar el cliente  -----
         return errorResponse("Could not delete client", 500);
     }

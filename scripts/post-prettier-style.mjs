@@ -2369,6 +2369,78 @@ function fixTryCatchSpacing(content) {
 }
 
 /**
+ * ------------------------------------------------
+ * -----  `liftCatchComments(content)`  -----
+ * ------------------------------------------------
+ * Sube el primer comentario del catch para que quede encima de esa cláusula.
+ * Prettier mete ese comentario dentro del bloque; el estilo del proyecto lo deja arriba.
+ * @param {string} content - Contenido del archivo.
+ * @returns {string} - Contenido con el comentario del catch encima de la cláusula.
+ */
+function liftCatchComments(content) {
+    /** @type {string[]} - `líneas del archivo` */
+    const lines = content.split("\n");
+
+    /** @type {string[]} - `líneas reescritas` */
+    const rewritten = [];
+
+    //  -----  recorrer cada línea buscando un catch  -----
+    for (let index = 0; index < lines.length; index += 1) {
+        /** @type {string} - `línea actual` */
+        const line = lines[index];
+
+        /** @type {RegExpMatchArray | null} - `catch con su sangría` */
+        const catchMatch = line.match(/^(\s*)catch\b/);
+
+        //  -----  si no es un catch, copiar la línea  -----
+        if (!catchMatch) {
+            //  -----  conservar la línea original  -----
+            rewritten.push(line);
+            continue;
+        }
+
+        /** @type {string} - `sangría del catch` */
+        const indent = catchMatch[1];
+
+        /** @type {string} - `línea siguiente al catch` */
+        const nextLine = lines[index + 1] ?? "";
+
+        /** @type {RegExpMatchArray | null} - `primer comentario dentro del catch` */
+        const commentMatch = nextLine.match(/^\s*(\/\/\s+-----.*-----)\s*$/);
+
+        /** @type {string} - `última línea no vacía ya reescrita` */
+        const previousLine =
+            [...rewritten].reverse().find((entry) => entry.trim() !== "") ?? "";
+
+        //  -----  si el catch ya tiene un comentario encima, no mover otro  -----
+        if (previousLine.trim().startsWith("//")) {
+            //  -----  conservar el catch  -----
+            rewritten.push(line);
+            continue;
+        }
+
+        //  -----  si el catch no abre con un comentario de estilo, dejarlo igual  -----
+        if (!commentMatch) {
+            //  -----  conservar el catch sin comentario inicial  -----
+            rewritten.push(line);
+            continue;
+        }
+
+        //  -----  poner el comentario encima del catch  -----
+        rewritten.push(`${indent}${commentMatch[1]}`);
+
+        //  -----  conservar la cláusula catch  -----
+        rewritten.push(line);
+
+        //  -----  saltar el comentario que ya se subió  -----
+        index += 1;
+    }
+
+    //  -----  devolver el contenido con los comentarios del catch arriba  -----
+    return rewritten.join("\n");
+}
+
+/**
  * ----------------------------------------------------------
  * -----  `fixAstroStyleScriptSpacing(content)`  -----
  * ----------------------------------------------------------
@@ -2504,6 +2576,9 @@ function applyProjectStyle(content, filePath) {
 
     //  -----  separar el catch y dejar el salto después del cierre del try  -----
     formatted = fixTryCatchSpacing(formatted);
+
+    //  -----  dejar el comentario del catch encima de la cláusula  -----
+    formatted = liftCatchComments(formatted);
 
     return formatted;
 }
