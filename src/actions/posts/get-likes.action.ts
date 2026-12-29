@@ -16,6 +16,7 @@ import { prisma } from "@/src/db";
  * - Devuelve los likes actuales de un post.
  */
 export const getLikes = defineAction({
+    
     accept: "json",
 
     //  -----  validar el id del post  -----

@@ -16,19 +16,18 @@ import { prisma } from "@/src/db";
  * - Incrementa los likes de un post en PostgreSQL.
  */
 export const updateLikeCount = defineAction({
+
     accept: "json",
 
     //  -----  validar el id del post y el incremento  -----
     input: z.object({
-        
         /** - `id del post` */
         postId: z.string(),
-        
+
         /** - `incremento de likes` */
         increment: z.number(),
     }),
 
-    
     //  -----  suma el incremento y crea el post si no existe  -----
     handler: async ({ postId, increment }) => {
 

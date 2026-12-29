@@ -2534,6 +2534,22 @@ function fixAstroStyleScriptSpacing(content) {
 }
 
 /**
+ * -------------------------------------------------------------
+ * -----  `fixLeadingBlankInDefineAction(source)`  -----
+ * -------------------------------------------------------------
+ * Deja un salto de línea después de la llave que abre cada defineAction.
+ * @param {string} source - Contenido del archivo.
+ * @returns {string} - Contenido con el salto inicial de cada defineAction.
+ */
+function fixLeadingBlankInDefineAction(source) {
+    //  -----  insertar el salto solo si todavía falta  -----
+    return source.replace(
+        /(\bdefineAction\s*\(\s*\{)([ \t]*\n)(?![ \t]*\n)/g,
+        "$1$2\n",
+    );
+}
+
+/**
  * Aplica el estilo del proyecto sobre el contenido ya formateado por Prettier.
  *
  * @param {string} content
@@ -2587,6 +2603,11 @@ function applyProjectStyle(content, filePath) {
 
     //  -----  dejar el comentario del catch encima de la cláusula  -----
     formatted = liftCatchComments(formatted);
+
+    //  -----  en los Server Actions, separar defineAction de su primera propiedad  -----
+    if (filePath.endsWith(".action.ts") || filePath.endsWith(".actions.ts")) {
+        formatted = fixLeadingBlankInDefineAction(formatted);
+    }
 
     return formatted;
 }
