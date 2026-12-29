@@ -35,6 +35,7 @@
 
 <script lang="ts" setup>
 
+    import { actions } from "astro:actions";
     import { ref, watch } from "vue";
     import confetti from "canvas-confetti";
     import debounce from "@/src/lib/debounce";
@@ -53,62 +54,68 @@
     /** - `props del componente` */
     const props = defineProps<Props>();
 
-        
     //*  -----  referencias reactivas  -----
 
     /** - `contador de likes` */
     const likeCount = ref(0);
-    
+
     /** - `contador de clicks` */
     const likeClicks = ref(0);
-    
+
     /** - `estado de carga` */
     const isLoading = ref(true);
 
-
     /**
-     * --------------------------
-     * -----  `likesUrl()`  -----
-     * --------------------------
-     * URL base del API de likes
+     * -------------------------------------------------------
+     * -----  `persistLikes = debounce(async () => {})`  -----
+     * -------------------------------------------------------
+     * - persiste likes con server action (debounced)
      */
-    const likesUrl = (): string => {
+    const persistLikes = debounce(async () => {
 
-        /** - `base url del API de likes` */
-        const base = import.meta.env.BASE_URL.replace(/\/$/, "");
-
-        return `${base}/api/posts/likes/${encodeURIComponent(props.postId)}`;
-    };
-
-    /**
-     * -------------------------------
-     * -----  `persistLikes()`  -----
-     * -------------------------------
-     * - persiste likes vía PUT (debounced)
-     */
-    const persistLikes = debounce((newVal: number) => {
-
+        //  -----  si todavía carga o no hay clicks, salir  -----
         if (isLoading.value || likeClicks.value === 0) {
+            //  -----  no persistir likes  -----
             return;
         }
 
+        /** - `clicks acumulados a guardar` */
         const clicksToSave = likeClicks.value;
+
+        //  -----  reiniciar el contador de clicks  -----
         likeClicks.value = 0;
 
-        void fetch(likesUrl(), {
-            method: "PUT",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ likes: clicksToSave }),
+        /** - `respuesta de la action que incrementa likes` */
+        const { data, error } = await actions.updateLikeCount({
+            postId: props.postId,
+            increment: clicksToSave,
         });
+
+        //  -----  si la action falla, devolver los clicks y salir  -----
+        if (error) {
+            //  -----  restaurar los clicks no persistidos  -----
+            likeClicks.value += clicksToSave;
+
+            //  -----  salir sin actualizar el contador  -----
+            return;
+        }
+
+        //  -----  si la action devolvió el post, sincronizar el contador  -----
+        if (data) {
+            //  -----  guardar los likes persistidos  -----
+            likeCount.value = data.likes;
+        }
     }, 500);
 
-    watch(likeCount, (newVal) => {
 
-        persistLikes(newVal);
+    //  -----  watcher para persistir los likes acumulados  -----
+    watch(likeCount, () => {
+
+        //  -----  persistir los likes acumulados  -----
+        void persistLikes();
     });
 
+    
     /**
      * ---------------------------
      * -----  `likePost()`  -----
@@ -117,7 +124,10 @@
      */
     const likePost = () => {
 
+        //  -----  incrementar el contador visible  -----
         likeCount.value++;
+
+        //  -----  incrementar los clicks pendientes  -----
         likeClicks.value++;
 
         //*  -----  mostrar confetti  -----
@@ -138,27 +148,28 @@
      * -----  `getCurrentLikes()`  -----
      * ----------------------------------
      * `@async`
-     * Obtiene el contador de likes actual desde el API.
+     * Obtiene el contador de likes actual con server action.
      */
     const getCurrentLikes = async () => {
 
-        /** - `respuesta de la petición` */
-        const resp = await fetch(likesUrl());
+        /** - `respuesta de la action que lee likes` */
+        const { data, error } = await actions.getLikes(props.postId);
 
-        //  -----  si la respuesta no es ok, lanzar error  -----
-        if (!resp.ok) {
+        //  -----  si la action falla, lanzar error  -----
+        if (error) {
+            //  -----  lanzar el error de lectura  -----
             throw new Error("Failed to fetch likes");
         }
 
-        /** - `datos de la respuesta` */
-        const data = (await resp.json()) as { likes: number };
+        //  -----  guardar los likes leídos  -----
+        likeCount.value = data?.likes ?? 0;
 
-        likeCount.value = data.likes;
-
+        //  -----  marcar la carga como terminada  -----
         isLoading.value = false;
     };
 
-    getCurrentLikes();
+    //  -----  leer los likes al montar el componente  -----
+    void getCurrentLikes();
 
 </script>
 
