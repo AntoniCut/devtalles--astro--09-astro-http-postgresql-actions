@@ -21,6 +21,13 @@
             "options": {
                 "tabWidth": 4
             }
+        },
+        {
+            "files": "*.vue",
+            "options": {
+                "tabWidth": 4,
+                "vueIndentScriptAndStyle": true
+            }
         }
     ]
 }

@@ -11,7 +11,9 @@
 -->
 
 
+
 <template>
+
     <div class="like-counter">
         <div v-if="isLoading" class="like-counter__loading">Loading...</div>
 
@@ -26,16 +28,16 @@
 
         <p class="like-counter__clicks">Clicks: {{ likeClicks }}</p>
     </div>
+
 </template>
 
 
 
 <script lang="ts" setup>
+
     import { ref, watch } from "vue";
     import confetti from "canvas-confetti";
     import debounce from "@/src/lib/debounce";
-
-
 
     /**
      * -----------------------------------
@@ -48,16 +50,20 @@
         postId: string;
     }
 
-
     /** - `props del componente` */
     const props = defineProps<Props>();
 
+        
+    //*  -----  referencias reactivas  -----
 
-
+    /** - `contador de likes` */
     const likeCount = ref(0);
+    
+    /** - `contador de clicks` */
     const likeClicks = ref(0);
+    
+    /** - `estado de carga` */
     const isLoading = ref(true);
-
 
 
     /**
@@ -67,12 +73,12 @@
      * URL base del API de likes
      */
     const likesUrl = (): string => {
+
+        /** - `base url del API de likes` */
         const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
         return `${base}/api/posts/likes/${encodeURIComponent(props.postId)}`;
     };
-
-
 
     /**
      * -------------------------------
@@ -81,6 +87,7 @@
      * - persiste likes vía PUT (debounced)
      */
     const persistLikes = debounce((newVal: number) => {
+
         if (isLoading.value || likeClicks.value === 0) {
             return;
         }
@@ -97,13 +104,10 @@
         });
     }, 500);
 
-
-
     watch(likeCount, (newVal) => {
+
         persistLikes(newVal);
     });
-
-
 
     /**
      * ---------------------------
@@ -112,9 +116,11 @@
      * Incrementa el contador de likes en cliente y dispara persistencia.
      */
     const likePost = () => {
+
         likeCount.value++;
         likeClicks.value++;
 
+        //*  -----  mostrar confetti  -----
         confetti({
             particleCount: 100,
             spread: 70,
@@ -131,16 +137,20 @@
      * ----------------------------------
      * -----  `getCurrentLikes()`  -----
      * ----------------------------------
+     * `@async`
      * Obtiene el contador de likes actual desde el API.
-     * @async
      */
     const getCurrentLikes = async () => {
+
+        /** - `respuesta de la petición` */
         const resp = await fetch(likesUrl());
 
+        //  -----  si la respuesta no es ok, lanzar error  -----
         if (!resp.ok) {
             throw new Error("Failed to fetch likes");
         }
 
+        /** - `datos de la respuesta` */
         const data = (await resp.json()) as { likes: number };
 
         likeCount.value = data.likes;
@@ -148,14 +158,14 @@
         isLoading.value = false;
     };
 
-
-
     getCurrentLikes();
+
 </script>
 
 
 
 <style scoped>
+
     .like-counter {
         min-height: 5.75rem;
     }
@@ -191,4 +201,5 @@
     button:hover {
         background-color: #4a3d9c;
     }
+
 </style>

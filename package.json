@@ -13,7 +13,7 @@
         "preview": "astro preview --open",
         "preview:stop": "astro preview stop",
         "astro": "astro",
-        "format": "prettier --write \"**/*.{js,ts,astro,mjs}\" && node scripts/post-prettier-style.mjs",
+        "format": "prettier --write \"**/*.{js,ts,astro,mjs,vue}\" && node scripts/post-prettier-style.mjs",
         "db:pull": "prisma db pull",
         "db:generate": "prisma generate",
         "postinstall": "prisma generate"

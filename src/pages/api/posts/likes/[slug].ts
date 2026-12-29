@@ -5,85 +5,48 @@
  */
 
 import type { APIRoute } from "astro";
+import { prisma } from "@/src/db";
 import { jsonResponse, parseJsonBody } from "@/src/helpers/http";
 
 
-/** - `modo ssr: los likes se leen y escriben en memoria en cada request` */
+/** - `modo ssr: los likes se leen y escriben en PostgreSQL en cada request` */
 export const prerender = false;
 
 /**
- * --------------------------------
- * -----  interface  -  `PostLikes`  -----
- * --------------------------------
- * - `fila de likes de un post mientras no hay persistencia`
+ * -------------------------------------------------
+ * -----  `incrementPostLikes(postId, likes)`  -----
+ * -------------------------------------------------
+ * - Incrementa los likes de un post en PostgreSQL y crea la fila si no existe.
  */
-interface PostLikes {
-    /** - `slug del post` */
-    id: string;
-
-    /** - `título de la fila` */
-    title: string;
-
-    /** - `cantidad de likes` */
-    likes: number;
-}
-
-/** - `likes en memoria hasta conectar PostgreSQL` */
-const likesBySlug = new Map<string, PostLikes>();
-
-/**
- * -----------------------------------------
- * -----  `getOrCreatePostLikes(slug)`  -----
- * -----------------------------------------
- * - Devuelve la fila de likes o la crea con cero.
- */
-const getOrCreatePostLikes = (slug: string): PostLikes => {
+const incrementPostLikes = async (postId: string, likes: number): Promise<void> => {
 
     /** - `fila actual del post` */
-    const current = likesBySlug.get(slug);
+    const current = await prisma.post.findUnique({
+        where: { id: postId },
+    });
 
-    //  -----  si ya existe, devolverla  -----
-    if (current) {
-        //  -----  devolver la fila existente  -----
-        return current;
+    //  -----  si el post no existe, crear la fila con los likes recibidos  -----
+    if (!current) {
+        //  -----  crear la fila del post  -----
+        await prisma.post.create({
+            data: {
+                id: postId,
+                title: "Post not found",
+                likes,
+            },
+        });
+
+        //  -----  salir después de crear la fila  -----
+        return;
     }
 
-    /**
-     * -----------------------
-     * -----  `post {}`  -----
-     * -----------------------
-     * - `fila nueva para un slug que aún no tiene likes`
-     */
-    const post: PostLikes = {
-        id: slug,
-        title: "Post not found",
-        likes: 0,
-    };
-
-    //  -----  guardar la fila nueva  -----
-    likesBySlug.set(slug, post);
-
-    //  -----  devolver la fila nueva  -----
-    return post;
-};
-
-
-
-/**
- * -----------------------------------------------
- * -----  `incrementPostLikes(slug, likes)`  -----
- * -----------------------------------------------
- * - Suma likes en memoria y crea la fila si no existe.
- */
-const incrementPostLikes = (slug: string, likes: number): PostLikes => {
-
-    /** - `fila sobre la que se suman los likes` */
-    const post = getOrCreatePostLikes(slug);
-
-    post.likes = post.likes + likes;
-
-    //  -----  devolver la fila actualizada  -----
-    return post;
+    //  -----  guardar los likes actualizados  -----
+    await prisma.post.update({
+        where: { id: postId },
+        data: {
+            likes: current.likes + likes,
+        },
+    });
 };
 
 
@@ -92,19 +55,27 @@ const incrementPostLikes = (slug: string, likes: number): PostLikes => {
  * -------------------------------
  * -----  `GET({ params })`  -----
  * -------------------------------
- * - Lee los likes de un post por slug.
+ * - Lee los likes de la tabla post por slug.
  */
 export const GET: APIRoute = async ({ params }) => {
 
     /** - `slug del post pedido en la url` */
     const postId = params.slug ?? "";
 
-    /** - `fila de likes; si no existe, una vacía sin insertar` */
-    const post = likesBySlug.get(postId) ?? {
-        id: postId,
-        title: "Post not found",
-        likes: 0,
-    };
+    /** - `fila del post en PostgreSQL` */
+    const post = await prisma.post.findUnique({
+        where: { id: postId },
+    });
+
+    //  -----  si el post no existe, devolver una fila vacía  -----
+    if (!post) {
+        //  -----  devolver la fila vacía  -----
+        return jsonResponse({
+            id: postId,
+            title: "Post not found",
+            likes: 0,
+        });
+    }
 
     //  -----  devolver los likes del post  -----
     return jsonResponse(post);
@@ -116,7 +87,7 @@ export const GET: APIRoute = async ({ params }) => {
  * -----------------------------------------
  * -----  `POST({ params, request })`  -----
  * -----------------------------------------
- * - Crea la fila si no existe e incrementa los likes.
+ * - Crea el post en PostgreSQL si no existe e incrementa los likes.
  */
 export const POST: APIRoute = async ({ params, request }) => {
 
@@ -135,8 +106,8 @@ export const POST: APIRoute = async ({ params, request }) => {
     /** - `likes a sumar; cero si el body no los trae` */
     const likes = typeof body.likes === "number" ? body.likes : 0;
 
-    //  -----  sumar los likes en memoria  -----
-    incrementPostLikes(postId, likes);
+    //  -----  sumar los likes en PostgreSQL  -----
+    await incrementPostLikes(postId, likes);
 
     //  -----  confirmar el incremento  -----
     return jsonResponse({ ok: true });
@@ -148,7 +119,7 @@ export const POST: APIRoute = async ({ params, request }) => {
  * ----------------------------------------
  * -----  `PUT({ params, request })`  -----
  * ----------------------------------------
- * - Incrementa los likes. Lo usará el contador del post.
+ * - Incrementa los likes. Lo usa el contador del post.
  */
 export const PUT: APIRoute = async ({ params, request }) => {
 
@@ -167,8 +138,8 @@ export const PUT: APIRoute = async ({ params, request }) => {
     /** - `likes a sumar; cero si el body no los trae` */
     const likes = typeof body.likes === "number" ? body.likes : 0;
 
-    //  -----  sumar los likes en memoria  -----
-    incrementPostLikes(postId, likes);
+    //  -----  sumar los likes en PostgreSQL  -----
+    await incrementPostLikes(postId, likes);
 
     //  -----  confirmar el incremento  -----
     return jsonResponse({ ok: true });

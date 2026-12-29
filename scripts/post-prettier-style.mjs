@@ -9,7 +9,7 @@ import { extname, join } from "node:path";
 
 
 const ROOT = process.cwd();
-const EXTENSIONS = new Set([".js", ".ts", ".astro", ".mjs"]);
+const EXTENSIONS = new Set([".js", ".ts", ".astro", ".mjs", ".vue"]);
 const IGNORED_DIRS = new Set(["node_modules", "dist", ".astro"]);
 
 /**
@@ -2444,9 +2444,9 @@ function liftCatchComments(content) {
  * ----------------------------------------------------------
  * -----  `fixAstroStyleScriptSpacing(content)`  -----
  * ----------------------------------------------------------
- * Deja tres líneas en blanco encima de style y script, y un salto dentro de cada etiqueta.
- * @param {string} content - Contenido del archivo Astro.
- * @returns {string} - Contenido con el espaciado de style y script aplicado.
+ * Deja tres líneas en blanco encima de template, style y script, y un salto dentro de cada etiqueta.
+ * @param {string} content - Contenido del archivo Astro o Vue.
+ * @returns {string} - Contenido con el espaciado de template, style y script aplicado.
  */
 function fixAstroStyleScriptSpacing(content) {
     /** - `líneas del archivo` */
@@ -2458,14 +2458,14 @@ function fixAstroStyleScriptSpacing(content) {
     /** - `índice de lectura` */
     let index = 0;
 
-    //  -----  recorrer el archivo buscando bloques style y script  -----
+    //  -----  recorrer el archivo buscando bloques template, style y script  -----
     while (index < lines.length) {
-        /** - `apertura de style o script en su propia línea` */
+        /** - `apertura de template, style o script en su propia línea` */
         const openMatch = lines[index].match(
-            /^([ \t]*)<(style|script)(\s[^>]*)?>\s*$/i,
+            /^([ \t]*)<(template|style|script)(\s[^>]*)?>\s*$/i,
         );
 
-        //  -----  copiar cualquier línea que no abra style ni script  -----
+        //  -----  copiar cualquier línea que no abra template, style ni script  -----
         if (!openMatch) {
             result.push(lines[index]);
             index += 1;
@@ -2565,6 +2565,14 @@ function applyProjectStyle(content, filePath) {
         formatted = fixAstroScriptDeclarationSpacing(formatted);
 
         //  -----  separar style y script con los saltos del componente  -----
+        formatted = fixAstroStyleScriptSpacing(formatted);
+    }
+    //  -----  aplicar a Vue las mismas reglas de script y bloques que a Astro  -----
+    else if (filePath.endsWith(".vue")) {
+        //  -----  separar funciones dentro de las etiquetas script  -----
+        formatted = fixAstroScriptDeclarationSpacing(formatted);
+
+        //  -----  separar template, style y script con los saltos del componente  -----
         formatted = fixAstroStyleScriptSpacing(formatted);
     }
     //  -----  separar funciones en js, mjs y ts  -----
