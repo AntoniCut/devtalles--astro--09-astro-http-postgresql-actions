@@ -127,8 +127,16 @@ export const POSTS_USE_CASES: ApiUseCase[] = [
                         path: "/api/posts/likes/second-post",
                     },
                     {
+                        label: "third-post",
+                        path: "/api/posts/likes/third-post",
+                    },
+                    {
                         label: "markdown-style-guide",
                         path: "/api/posts/likes/markdown-style-guide",
+                    },
+                    {
+                        label: "using-mdx",
+                        path: "/api/posts/likes/using-mdx",
                     },
                 ],
             },

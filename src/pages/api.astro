@@ -6,6 +6,7 @@
     *  -------------------------------------------------  *
  */
 
+import { getCollection } from "astro:content";
 import BaseHead from "@/src/components/BaseHead.astro";
 import Footer from "@/src/components/Footer.astro";
 import Header from "@/src/components/Header.astro";
@@ -15,7 +16,7 @@ import type { ApiEndpoint, ApiSection, Client } from "@/src/interfaces/types";
 import { listClients } from "@/src/pages/api/clients/_helpers";
 
 
-/** - `modo ssr: los uuid de clientes se leen en cada request` */
+/** - `modo ssr: los uuid de clientes y los slugs de posts se leen en cada request` */
 export const prerender = false;
 
 /** - `título de la página de documentación api` */
@@ -38,6 +39,21 @@ try {
 catch {
     //  -----  la documentación sigue mostrando el placeholder :id  -----
     clients = [];
+}
+
+/** - `posts del blog para armar los enlaces de likes` */
+let blogPosts: { id: string }[] = [];
+
+//  -----  intentar leer la colección del blog  -----
+try {
+    //  -----  guardar los posts actuales  -----
+    blogPosts = await getCollection("blog");
+}
+
+//  -----  si la colección falla, dejar la lista vacía  -----
+catch {
+    //  -----  la documentación conserva los enlaces de respaldo  -----
+    blogPosts = [];
 }
 
 /**
@@ -106,8 +122,67 @@ const withLiveClientIds = (sections: ApiSection[], liveClients: Client[]): ApiSe
     });
 };
 
-/** - `secciones de la api con uuid reales en clients` */
-const apiSections = withLiveClientIds(API_SECTIONS, clients);
+
+
+/**
+ * ------------------------------------------------------
+ * -----  `withLivePostLikeLinks(sections, posts)`  -----
+ * ------------------------------------------------------
+ * - Completa los enlaces de likes con todos los posts del blog.
+ */
+const withLivePostLikeLinks = (sections: ApiSection[], posts: { id: string }[]): ApiSection[] => {
+
+    //  -----  si no hay posts, devolver la documentación original  -----
+    if (posts.length === 0)
+        //  -----  conservar los enlaces de respaldo  -----
+        return sections;
+
+    //  -----  reescribir solo la sección de posts  -----
+    return sections.map((section) => {
+
+        //  -----  si no es la sección de posts, dejarla igual  -----
+        if (section.id !== "posts")
+            //  -----  devolver la sección sin cambios  -----
+            return section;
+
+        //  -----  reescribir los casos de uso de posts  -----
+        return {
+            ...section,
+            useCases: section.useCases.map((useCase) => {
+
+                //  -----  reescribir cada endpoint del caso de uso  -----
+                return {
+                    ...useCase,
+                    endpoints: useCase.endpoints.map((endpoint) => {
+
+                        //  -----  solo el get de likes lista todos los posts  -----
+                        if (
+                            endpoint.method !== "GET" ||
+                            endpoint.path !== "/api/posts/likes/:slug"
+                        )
+                            //  -----  devolver el endpoint original  -----
+                            return endpoint;
+
+                        //  -----  devolver el endpoint con un enlace por post  -----
+                        return {
+                            ...endpoint,
+                            relatedLinks: posts.map((post) => ({
+                                label: post.id,
+                                path: `/api/posts/likes/${post.id}`,
+                            })),
+                        };
+                    }),
+                };
+            }),
+        };
+    });
+};
+
+/** - `secciones de la api con uuid reales y likes de todos los posts` */
+const apiSections = withLivePostLikeLinks(
+    withLiveClientIds(API_SECTIONS, clients),
+    blogPosts,
+);
 
 ---
 
