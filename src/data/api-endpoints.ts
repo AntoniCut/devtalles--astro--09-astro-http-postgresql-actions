@@ -177,7 +177,7 @@ export const CLIENTS_USE_CASES: ApiUseCase[] = [
                 path: "/api/clients/:id",
                 title: "Obtener cliente por id",
                 description:
-                    "Devuelve un cliente concreto por su id UUID. Creá uno con POST y usá el id de la respuesta.",
+                    "Devuelve un cliente concreto por su id UUID. Los enlaces de abajo usan clientes actuales de la base.",
                 mode: "ssr",
             },
         ],

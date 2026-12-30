@@ -11,7 +11,12 @@ import Footer from "@/src/components/Footer.astro";
 import Header from "@/src/components/Header.astro";
 import { API_SECTIONS } from "@/src/data/api-endpoints";
 import { SITE_TITLE } from "@/src/consts";
+import type { ApiEndpoint, ApiSection, Client } from "@/src/interfaces/types";
+import { listClients } from "@/src/pages/api/clients/_helpers";
 
+
+/** - `modo ssr: los uuid de clientes se leen en cada request` */
+export const prerender = false;
 
 /** - `título de la página de documentación api` */
 const pageTitle = `API — ${SITE_TITLE}`;
@@ -19,6 +24,90 @@ const pageTitle = `API — ${SITE_TITLE}`;
 /** - `descripción de la página de documentación api` */
 const pageDescription =
     "Documentación de los endpoints HTTP del proyecto: posts, likes y clients.";
+
+/** - `clientes actuales para armar urls con uuid real` */
+let clients: Client[] = [];
+
+//  -----  intentar leer los clientes de postgresql  -----
+try {
+    //  -----  guardar los clientes actuales  -----
+    clients = await listClients();
+}
+
+//  -----  si la lectura falla, dejar la lista vacía  -----
+catch {
+    //  -----  la documentación sigue mostrando el placeholder :id  -----
+    clients = [];
+}
+
+/**
+ * ----------------------------------------------------
+ * -----  `withLiveClientIds(sections, clients)`  -----
+ * ----------------------------------------------------
+ * - Sustituye `:id` por uuid reales de los clientes actuales.
+ */
+const withLiveClientIds = (sections: ApiSection[], liveClients: Client[]): ApiSection[] => {
+
+    /** - `primer cliente disponible para las mutaciones` */
+    const sampleClient = liveClients[0];
+
+    //  -----  si no hay clientes, devolver la documentación original  -----
+    if (!sampleClient)
+        //  -----  conservar los paths con :id  -----
+        return sections;
+
+    //  -----  reescribir solo la sección de clients  -----
+    return sections.map((section) => {
+
+        //  -----  si no es la sección de clients, dejarla igual  -----
+        if (section.id !== "clients")
+            //  -----  devolver la sección sin cambios  -----
+            return section;
+
+        //  -----  reescribir los casos de uso de clients  -----
+        return {
+            ...section,
+            useCases: section.useCases.map((useCase) => {
+
+                //  -----  reescribir cada endpoint del caso de uso  -----
+                return {
+                    ...useCase,
+                    endpoints: useCase.endpoints.map((endpoint) => {
+
+                        //  -----  si el path no usa :id, dejar el endpoint igual  -----
+                        if (!endpoint.path.includes(":id"))
+                            //  -----  devolver el endpoint original  -----
+                            return endpoint;
+
+                        /** - `endpoint con uuid real o enlaces a clientes` */
+                        const liveEndpoint: ApiEndpoint = {
+                            ...endpoint,
+                            path: endpoint.path.replace(":id", sampleClient.id),
+                        };
+
+                        //  -----  en el get por id, listar clientes reales  -----
+                        if (endpoint.method === "GET") {
+                            //  -----  mostrar el path genérico y enlaces con uuid  -----
+                            liveEndpoint.path = endpoint.path;
+                            liveEndpoint.relatedLinks = liveClients.map(
+                                (client) => ({
+                                    label: client.name,
+                                    path: `/api/clients/${client.id}`,
+                                }),
+                            );
+                        }
+
+                        //  -----  devolver el endpoint con ids reales  -----
+                        return liveEndpoint;
+                    }),
+                };
+            }),
+        };
+    });
+};
+
+/** - `secciones de la api con uuid reales en clients` */
+const apiSections = withLiveClientIds(API_SECTIONS, clients);
 
 ---
 
@@ -46,7 +135,7 @@ const pageDescription =
                 <a href="#seed">Seed</a>
             </nav>
 
-            {API_SECTIONS.map((section) => (
+            {apiSections.map((section) => (
                 <section id={section.id} class="api-section">
                     <header class="section-header">
                         <h2>{section.title}</h2>
