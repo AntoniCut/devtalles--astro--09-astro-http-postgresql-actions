@@ -6,6 +6,7 @@
 
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
+import { v4 as UUID } from "uuid";
 import { clients } from "@/src/data/client-list";
 import { prisma } from "@/src/db";
 import { errorResponse, jsonResponse } from "@/src/helpers/http";
@@ -31,9 +32,14 @@ export const GET: APIRoute = async () => {
 
         //  -----  insertar cada cliente de ejemplo  -----
         for (const client of clients) {
-            //  -----  crear el cliente en PostgreSQL  -----
+            //  -----  crear el cliente en PostgreSQL con un uuid generado en el handler  -----
             await prisma.client.create({
-                data: client,
+                data: {
+                    id: UUID(),
+                    name: client.name,
+                    age: client.age,
+                    is_active: client.is_active,
+                },
             });
         }
 
