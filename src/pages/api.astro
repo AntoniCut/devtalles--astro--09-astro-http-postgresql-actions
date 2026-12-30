@@ -181,6 +181,8 @@ const apiSections = withLiveClientIds(API_SECTIONS, clients);
                                                                     href={
                                                                         link.path
                                                                     }
+                                                                    data-astro-reload
+                                                                    data-astro-prefetch="false"
                                                                 >
                                                                     {link.label}
                                                                 </a>
@@ -191,7 +193,11 @@ const apiSections = withLiveClientIds(API_SECTIONS, clients);
                                             </>
                                         ) : endpoint.method === "GET" ? (
                                             <p>
-                                                <a href={endpoint.path}>
+                                                <a
+                                                    href={endpoint.path}
+                                                    data-astro-reload
+                                                    data-astro-prefetch="false"
+                                                >
                                                     {endpoint.path}
                                                 </a>
                                             </p>
