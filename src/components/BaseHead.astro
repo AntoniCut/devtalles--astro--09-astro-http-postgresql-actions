@@ -32,6 +32,51 @@ const { title, description, image = FallbackImage } = Astro.props;
 <!-- Global Metadata -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+
+
+<script is:inline>
+
+    /**
+     * ----------------------------------
+     * -----  `applyStoredTheme()`  -----
+     * ----------------------------------
+     * - Aplica el tema guardado antes del primer pintado.
+     */
+    const applyStoredTheme = () => {
+
+        /** - `preferencia de tema guardada en el navegador` */
+        const storedTheme = localStorage.getItem("theme");
+
+        /** - `tema del sistema cuando no hay preferencia guardada` */
+        const systemTheme = window.matchMedia("(prefers-color-scheme: dark)")
+            .matches
+            ? "dark"
+            : "light";
+
+        /** - `tema que se va a pintar en el documento` */
+        const theme =
+            storedTheme === "dark" || storedTheme === "light"
+                ? storedTheme
+                : systemTheme;
+
+        //  -----  pintar el tema en el elemento html  -----
+        document.documentElement.dataset.theme = theme;
+    };
+
+    //  -----  aplicar el tema en la carga inicial  -----
+    applyStoredTheme();
+
+    //  -----  si el swap aún no está enlazado, enlazarlo  -----
+    if (!window.__themeSwapBound) {
+        //  -----  marcar el listener de swap como registrado  -----
+        window.__themeSwapBound = true;
+
+        //  -----  reaplicar el tema después de cada navegación  -----
+        document.addEventListener("astro:after-swap", applyStoredTheme);
+    }
+
+</script>
 <ClientRouter />
 <link
     rel="icon"

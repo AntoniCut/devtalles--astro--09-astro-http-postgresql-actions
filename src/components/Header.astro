@@ -23,19 +23,53 @@ const faviconSrc = `${withBase("/favicon.png")}?v=${FAVICON_VERSION}`;
                 {SITE_TITLE}
             </a>
         </h2>
-        <button
-            type="button"
-            class="menu-toggle"
-            aria-expanded="false"
-            aria-controls="site-menu"
-            aria-label="Open menu"
-        >
-            <span class="menu-toggle-bars" aria-hidden="true">
-                <span></span>
-                <span></span>
-                <span></span>
-            </span>
-        </button>
+        <div class="header-tools">
+            <button
+                type="button"
+                class="theme-toggle"
+                aria-pressed="false"
+                aria-label="Switch to dark mode"
+            >
+                <svg
+                    class="theme-toggle-moon"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    width="26"
+                    height="26"
+                >
+                    <path
+                        fill="currentColor"
+                        d="M21.75 15.5A9.75 9.75 0 0 1 8.5 2.25 9.75 9.75 0 1 0 21.75 15.5Z"
+                    ></path>
+                </svg>
+                <svg
+                    class="theme-toggle-sun"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    width="26"
+                    height="26"
+                >
+                    <circle cx="12" cy="12" r="4" fill="currentColor"></circle>
+                    <path
+                        fill="currentColor"
+                        d="M12 2.25a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0V3A.75.75 0 0 1 12 2.25Zm0 16.5a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0v-1.5a.75.75 0 0 1 .75-.75ZM4.22 4.22a.75.75 0 0 1 1.06 0l1.06 1.06a.75.75 0 1 1-1.06 1.06L4.22 5.28a.75.75 0 0 1 0-1.06Zm13.44 13.44a.75.75 0 0 1 1.06 0l1.06 1.06a.75.75 0 1 1-1.06 1.06l-1.06-1.06a.75.75 0 0 1 0-1.06ZM2.25 12a.75.75 0 0 1 .75-.75h1.5a.75.75 0 0 1 0 1.5H3A.75.75 0 0 1 2.25 12Zm16.5 0a.75.75 0 0 1 .75-.75h1.5a.75.75 0 0 1 0 1.5h-1.5a.75.75 0 0 1-.75-.75ZM4.22 19.78a.75.75 0 0 1 0-1.06l1.06-1.06a.75.75 0 1 1 1.06 1.06l-1.06 1.06a.75.75 0 0 1-1.06 0Zm13.44-13.44a.75.75 0 0 1 0-1.06l1.06-1.06a.75.75 0 1 1 1.06 1.06l-1.06 1.06a.75.75 0 0 1-1.06 0Z"
+                    ></path>
+                </svg>
+            </button>
+            <button
+                type="button"
+                class="menu-toggle"
+                aria-expanded="false"
+                aria-controls="site-menu"
+                aria-label="Open menu"
+            >
+                <span class="menu-toggle-bars" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </span>
+            </button>
+        </div>
         <div class="menu" id="site-menu">
             <div class="internal-links">
                 <HeaderLink href="/">Home</HeaderLink>
@@ -101,8 +135,8 @@ const faviconSrc = `${withBase("/favicon.png")}?v=${FAVICON_VERSION}`;
         z-index: 10;
         margin: 0;
         padding: 0 1em;
-        background: white;
-        box-shadow: 0 2px 8px rgba(var(--black), 5%);
+        background: rgb(var(--header-surface));
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 18%);
     }
     h2 {
         margin: 0;
@@ -138,6 +172,12 @@ const faviconSrc = `${withBase("/favicon.png")}?v=${FAVICON_VERSION}`;
         text-decoration: none;
         border-bottom-color: var(--accent);
     }
+    .header-tools {
+        display: flex;
+        align-items: center;
+        margin-left: auto;
+    }
+    .theme-toggle,
     .menu-toggle {
         display: inline-flex;
         align-items: center;
@@ -151,9 +191,23 @@ const faviconSrc = `${withBase("/favicon.png")}?v=${FAVICON_VERSION}`;
         border: 0;
         cursor: pointer;
     }
+    .theme-toggle {
+        background: rgb(var(--gray-light));
+        border-radius: 999px;
+    }
+    .theme-toggle:focus-visible,
     .menu-toggle:focus-visible {
         outline: 2px solid var(--accent);
         outline-offset: 3px;
+    }
+    .theme-toggle-sun {
+        display: none;
+    }
+    html[data-theme="dark"] .theme-toggle-moon {
+        display: none;
+    }
+    html[data-theme="dark"] .theme-toggle-sun {
+        display: block;
     }
     .menu-toggle-bars {
         display: flex;
@@ -193,8 +247,8 @@ const faviconSrc = `${withBase("/favicon.png")}?v=${FAVICON_VERSION}`;
         flex-direction: column;
         gap: 0.25em;
         padding: 0.25em 1em 0.75em;
-        background: white;
-        box-shadow: 0 8px 16px rgba(var(--black), 8%);
+        background: rgb(var(--header-surface));
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 22%);
     }
     .internal-links,
     .social-links,
@@ -219,12 +273,27 @@ const faviconSrc = `${withBase("/favicon.png")}?v=${FAVICON_VERSION}`;
         .menu-toggle {
             display: none;
         }
+        nav {
+            position: relative;
+            justify-content: flex-start;
+        }
+        .internal-links {
+            position: absolute;
+            left: 50%;
+            flex-direction: row;
+            transform: translateX(-50%);
+        }
+        .social-links {
+            order: 2;
+            margin-left: auto;
+        }
+        .header-tools {
+            order: 3;
+            margin-left: 0.25em;
+        }
         .menu,
         .menu.is-open {
             display: contents;
-        }
-        .internal-links {
-            flex-direction: row;
         }
         .social-links {
             gap: 0;
@@ -406,11 +475,131 @@ const faviconSrc = `${withBase("/favicon.png")}?v=${FAVICON_VERSION}`;
         menuToggle.setAttribute("aria-label", "Open menu");
     };
 
+
+
+    /**
+     * -----------------------------------
+     * -----  `getPreferredTheme()`  -----
+     * -----------------------------------
+     * - Devuelve el tema guardado o, si no hay, el del sistema.
+     */
+    const getPreferredTheme = (): "light" | "dark" => {
+
+        /** - `preferencia de tema guardada en el navegador` */
+        const storedTheme = localStorage.getItem("theme");
+
+        //  -----  si hay un tema guardado válido, usarlo  -----
+        if (storedTheme === "dark" || storedTheme === "light")
+            //  -----  devolver la preferencia guardada  -----
+            return storedTheme;
+
+        //  -----  si el sistema pide oscuro, devolver oscuro  -----
+        if (window.matchMedia("(prefers-color-scheme: dark)").matches)
+            //  -----  devolver el tema oscuro del sistema  -----
+            return "dark";
+
+        //  -----  devolver el tema claro por defecto  -----
+        return "light";
+    };
+
+
+
+    /**
+     * ---------------------------------
+     * -----  `applyTheme(theme)`  -----
+     * ---------------------------------
+     * - Pinta el tema en el documento y actualiza el botón.
+     */
+    const applyTheme = (theme: "light" | "dark"): void => {
+
+        //  -----  pintar el tema en el elemento html  -----
+        document.documentElement.dataset.theme = theme;
+
+        /** - `botón que cambia el tema` */
+        const themeToggle = document.querySelector(
+            ".theme-toggle",
+        ) as HTMLButtonElement | null;
+
+        //  -----  si el botón no está en la página, salir  -----
+        if (!themeToggle)
+            //  -----  no actualizar un botón inexistente  -----
+            return;
+
+        /** - `indica si el tema activo es oscuro` */
+        const isDark = theme === "dark";
+
+        //  -----  reflejar el estado oscuro en el botón  -----
+        themeToggle.setAttribute("aria-pressed", String(isDark));
+
+        //  -----  actualizar la etiqueta accesible del botón  -----
+        themeToggle.setAttribute(
+            "aria-label",
+            isDark ? "Switch to light mode" : "Switch to dark mode",
+        );
+    };
+
+
+
+    /**
+     * ---------------------------------
+     * -----  `initThemeToggle()`  -----
+     * ---------------------------------
+     * - Enlaza el botón de modo oscuro y restaura el tema activo.
+     */
+    const initThemeToggle = (): void => {
+
+        /** - `botón que cambia entre claro y oscuro` */
+        const themeToggle = document.querySelector(
+            ".theme-toggle",
+        ) as HTMLButtonElement | null;
+
+        //  -----  si falta el botón, salir  -----
+        if (!themeToggle)
+            //  -----  no inicializar el tema fuera del header  -----
+            return;
+
+        //  -----  restaurar el tema y el estado del botón  -----
+        applyTheme(getPreferredTheme());
+
+        //  -----  si el botón ya está enlazado, salir  -----
+        if (themeToggle.dataset.ready === "true")
+            //  -----  evitar duplicar listeners  -----
+            return;
+
+        //  -----  marcar el botón como inicializado  -----
+        themeToggle.dataset.ready = "true";
+
+        //  -----  click en el botón de tema  -----
+        themeToggle.addEventListener("click", () => {
+
+            /** - `tema actual pintado en el documento` */
+            const currentTheme =
+                document.documentElement.dataset.theme === "dark"
+                    ? "dark"
+                    : "light";
+
+            /** - `tema contrario al actual` */
+            const nextTheme = currentTheme === "dark" ? "light" : "dark";
+
+            //  -----  guardar la preferencia elegida  -----
+            localStorage.setItem("theme", nextTheme);
+
+            //  -----  pintar el tema nuevo  -----
+            applyTheme(nextTheme);
+        });
+    };
+
     //  -----  iniciar el menú en la carga inicial  -----
     initHeaderMenu();
 
+    //  -----  iniciar el botón de tema en la carga inicial  -----
+    initThemeToggle();
+
     //  -----  reiniciar el menú después de cada navegación  -----
     document.addEventListener("astro:page-load", initHeaderMenu);
+
+    //  -----  reiniciar el botón de tema después de cada navegación  -----
+    document.addEventListener("astro:page-load", initThemeToggle);
 
     //  -----  cerrar el menú con Escape  -----
     document.addEventListener("keydown", closeHeaderMenuOnEscape);
